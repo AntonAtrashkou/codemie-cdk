@@ -24,7 +24,7 @@ from codemie_sdk.builders.workflow.definition import (
 )
 from codemie_sdk.models.assistant import MCPServerConfig
 from codemie_sdk.models.workflow import WorkflowMode
-from codemie_iac.envelope import Bundle, Document, DocumentMeta
+from codemie_iac.envelope import Bundle, Document, DocumentKind, DocumentMeta
 from codemie_iac.serializer import from_yaml, to_yaml
 from codemie_iac.specs.workflow import WorkflowSpec, declares_save_time_contract
 
@@ -44,9 +44,6 @@ def test_workflow_spec_round_trips_including_icon_url():
 
 
 def test_workflow_assistant_effort_round_trips_through_yaml():
-    from codemie_iac.envelope import Bundle, Document, DocumentKind, DocumentMeta
-    from codemie_iac.serializer import from_yaml, to_yaml
-
     workflow = WorkflowDefinition(
         name="wf",
         mode=WorkflowMode.SEQUENTIAL,
@@ -62,7 +59,8 @@ def test_workflow_assistant_effort_round_trips_through_yaml():
         ]
     )
     text = to_yaml(bundle)
-    assert "effort: low" in text
+    loaded = yaml.safe_load(text)
+    assert loaded["spec"]["workflow"]["assistants"]["a1"]["effort"] == "low"
     assert from_yaml(text) == bundle
 
 
